@@ -34,7 +34,7 @@ RECOVERY_BOOT = 199  # null replications of each test; Section 4.3
 COVERAGE_SIZE = 483  # series length of the coverage study; Section 4.3
 COVERAGE_SAMPLES = 150  # samples of the coverage study; Section 4.3
 COVERAGE_BOOT = 199  # model based bootstrap replications; Section 4.3
-COVERAGE_DESIGNS = ("D2", "D6")  # single persistent component processes; Section 4.3
+COVERAGE_DESIGNS = ("D2", "D5", "D6")  # processes with coverage reported; Table 1
 D1_PHI = 0.16  # AR(1) coefficient of D1; Section 4.3
 D2_PHI = 0.93  # persistent coefficient of D2; Section 4.3
 D2_SHARE = 0.19  # variance of the persistent component of D2; Section 4.3
@@ -55,6 +55,9 @@ CALIBRATION_REPS = 300  # samples per design; Section 4.3
 CALIBRATION_REPS_LONG_NULL = 100  # samples per null design at T = 5293; Section 4.3
 CALIBRATION_REPS_LONG_ALT = 50  # samples per alternative at T = 5293; Section 4.3
 CALIBRATION_BOOT = 199  # null replications per test; Section 4.3
+WILD_REPS_LONG_NULL = 60  # wild bootstrap samples per null at T = 5293; Table 2
+WILD_REPS_LONG_ALT = 40  # wild bootstrap samples per alternative at T = 5293; Table 2
+ALTERNATIVES = ("white_0.19", "white_0.05", "rw_white", "rw_ar", "two_ar")  # Section 4.3
 ALT_PHI = 0.93  # persistent coefficient of the alternatives; Section 4.3
 ALT_SHARES = (0.05, 0.19)  # signal shares of the alternatives; Section 4.3
 RW_INNOVATION_VAR = 0.01  # variance of the random walk mean innovation; not specified
@@ -115,7 +118,7 @@ FORECAST_HORIZONS = (1, 5, 20)  # trading days; Section 4.4
 AR_MAX_ORDER = 5  # maximum order of the BIC autoregression; Section 4.4
 FORECAST_BOOT = 999  # synchronized block bootstrap replications; not specified in the paper
 NEWEY_WEST_RULE = 4.0  # lag = floor(c (n / 100)^(2/9)); not specified in the paper
-PREDICTED_LINEAR_BOOT = 999  # fund resampling of the linear benchmark slope; not specified
+PREDICTED_LINEAR_BOOT = 1999  # synchronized bootstrap of the linear benchmark; Table S2
 
 # --- Circulation in observed families (Sections 4.4, S4, S9; Table 4) --------
 SELECT_SECTOR = ("XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY")

@@ -44,7 +44,14 @@ def _concentrated_loglik(y: np.ndarray, phi: float, a: float) -> tuple[float, fl
     gain = 0.0
     log_f = 0.0
     steady = False
+    observed = 0
     for t in range(n):
+        if np.isnan(y[t]):  # missing observation: prediction without update
+            x = phi * x
+            p = phi * phi * p + q
+            steady = False
+            continue
+        observed += 1
         if not steady:
             f = p + r
             gain = p / f
@@ -56,6 +63,7 @@ def _concentrated_loglik(y: np.ndarray, phi: float, a: float) -> tuple[float, fl
         sum_log_f += log_f
         sum_v2_f += v * v / f
         x = phi * (x + gain * v)
+    n = observed
     sigma2 = sum_v2_f / n
     loglik = -0.5 * (n * (_LOG_2PI + 1.0) + n * np.log(sigma2) + sum_log_f)
     return loglik, sigma2
@@ -102,6 +110,24 @@ def _fit_ar1(y: np.ndarray, phi_max: float, coarse_step: float, levels: int) -> 
     return best_phi, best_s2, best_ll
 
 
+@njit(cache=True)
+def _fit_ar1_missing(y: np.ndarray, phi_max: float, coarse_step: float, levels: int) -> tuple:
+    """AR(1) grid search by the Kalman recursion (a = 1), for series with gaps."""
+    best_ll, best_phi, best_s2 = -np.inf, 0.0, 0.0
+    low, high, step = -phi_max, phi_max, coarse_step
+    for _ in range(levels + 1):
+        count = int(np.ceil((high - low) / step - 1e-9)) + 1
+        for i in range(count):
+            phi = min(low + i * step, high)
+            ll, s2 = _concentrated_loglik(y, phi, 1.0)
+            if ll > best_ll:
+                best_ll, best_phi, best_s2 = ll, phi, s2
+        low = max(best_phi - step, -phi_max)
+        high = min(best_phi + step, phi_max)
+        step /= 10.0
+    return best_phi, best_s2, best_ll
+
+
 _BLOCK = 16  # time steps between logarithm updates and steady state checks
 
 
@@ -114,6 +140,12 @@ def _batch_loglik(y: np.ndarray, phi: np.ndarray, a: np.ndarray) -> tuple:
     """
     n = y.shape[0]
     size = phi.shape[0]
+    if np.isnan(y).any():
+        loglik = np.empty(size)
+        sigma2 = np.empty(size)
+        for k in range(size):
+            loglik[k], sigma2[k] = _concentrated_loglik(y, phi[k], a[k])
+        return loglik, sigma2
     phi2 = phi * phi
     q = a * (1.0 - phi2)
     r = 1.0 - a
@@ -228,10 +260,12 @@ def _grid_search(y: np.ndarray, phis: np.ndarray, shares: np.ndarray, n_starts: 
 
 
 def fit_ar1(y: np.ndarray) -> Fit:
-    """Exact Gaussian ML of a zero-mean AR(1), phi in [-PHI_MAX, PHI_MAX]."""
+    """Exact Gaussian ML of a zero-mean AR(1), phi in [-PHI_MAX, PHI_MAX]; NaN marks
+    missing observations."""
     y = np.ascontiguousarray(y, dtype=float)
-    assert y.ndim == 1 and y.size >= 3 and np.isfinite(y).all(), "invalid series"
-    phi, s2, ll = _fit_ar1(y, config.PHI_MAX, config.AR1_COARSE_STEP, config.AR1_LEVELS)
+    assert y.ndim == 1 and np.isfinite(y).sum() >= 3 and not np.isinf(y).any(), "invalid series"
+    search = _fit_ar1_missing if np.isnan(y).any() else _fit_ar1
+    phi, s2, ll = search(y, config.PHI_MAX, config.AR1_COARSE_STEP, config.AR1_LEVELS)
     return Fit(phi, 1.0, s2, ll)
 
 
@@ -243,7 +277,7 @@ def fit_state_space(y: np.ndarray, ar1: Fit | None = None,
     bootstrap, which only needs to know whether the likelihood ratio is exceeded).
     """
     y = np.ascontiguousarray(y, dtype=float)
-    assert y.ndim == 1 and y.size >= 3 and np.isfinite(y).all(), "invalid series"
+    assert y.ndim == 1 and np.isfinite(y).sum() >= 3 and not np.isinf(y).any(), "invalid series"
     phi, a, s2, ll = _grid_search(
         y, _GRID_PHI, _GRID_A, config.GRID_STARTS, config.GRID_LEVELS,
         config.PHI_MAX, config.A_MIN, config.PHI_REFINE_STEP, config.A_REFINE_STEP,
@@ -298,6 +332,11 @@ def _filter(y: np.ndarray, phi: float, a: float) -> tuple:
         gain = p / f
         predicted[t] = x
         f_all[t] = f
+        if np.isnan(y[t]):
+            persistent[t] = x
+            x = phi * x
+            p = phi * phi * p + q
+            continue
         x_filtered = x + gain * (y[t] - x)
         persistent[t] = x_filtered
         x = phi * x_filtered

@@ -26,9 +26,16 @@ class TestResult(NamedTuple):
 
 
 def demean(y: np.ndarray) -> np.ndarray:
-    """Series minus its sample mean (the mean is set at the sample mean)."""
+    """Series minus its sample mean (the mean is set at the sample mean); NaN marks
+    missing observations."""
     y = np.asarray(y, dtype=float)
-    return y - y.mean()
+    return y - np.nanmean(y)
+
+
+def autocorrelation_observed(y: np.ndarray, lag: int) -> float:
+    """Sample autocorrelation about the mean over the pairs that are observed."""
+    z = demean(y)
+    return float(np.nansum(z[lag:] * z[:-lag]) / np.nansum(z * z))
 
 
 def estimate(y: np.ndarray) -> tuple[ss.Fit, ss.Fit]:
@@ -67,8 +74,9 @@ def simulate_null(z: np.ndarray, phi: float, method: str,
     residual at its date with an independent random sign (recursive design of
     Goncalves and Kilian); "block" uses a stationary block bootstrap.
     """
+    missing = np.isnan(z)
     residuals = z[1:] - phi * z[:-1]
-    residuals = residuals - residuals.mean()
+    residuals = np.where(np.isnan(residuals), 0.0, residuals - np.nanmean(residuals))
     n = residuals.size
     if method == "resample":
         shocks = residuals[rng.integers(0, n, size=n)]
@@ -78,8 +86,10 @@ def simulate_null(z: np.ndarray, phi: float, method: str,
         shocks = residuals[block_indices(n, config.BLOCK_LENGTH, rng)]
     else:
         raise ValueError(f"unknown bootstrap method: {method}")
-    first = z[0] if method == "wild" else z[rng.integers(0, z.size)]
-    return _recursion(first, shocks, phi)
+    first = z[0] if method == "wild" else z[~missing][rng.integers(0, z.size - missing.sum())]
+    path = _recursion(first, shocks, phi)
+    path[missing] = np.nan
+    return path
 
 
 def lr_statistic(y: np.ndarray) -> tuple[float, ss.Fit, ss.Fit]:
