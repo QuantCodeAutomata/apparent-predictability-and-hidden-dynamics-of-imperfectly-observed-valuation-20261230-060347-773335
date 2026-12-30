@@ -65,15 +65,15 @@ def window_estimate(y: np.ndarray) -> dict:
 
 
 def restriction_statistic(z: np.ndarray, phi: float) -> float:
-    """rho(2) - phi rho(1), zero under rho(2)/rho(1) = phi."""
+    """rho(2)/rho(1) - phi, zero under the restriction of Proposition 3(c)."""
     return (inference.autocorrelation_observed(z, 2)
-            - phi * inference.autocorrelation_observed(z, 1))
+            / inference.autocorrelation_observed(z, 1) - phi)
 
 
 def restriction_test(y: np.ndarray, reps: int, rng: np.random.Generator) -> float:
     """Two sided bootstrap p-value of the restriction rho(2)/rho(1) = phi.
 
-    The paper does not specify the statistic: rho(2) - phi_hat rho(1) is referred to
+    The paper does not specify the statistic: rho(2)/rho(1) - phi_hat is referred to
     its distribution under the fitted state space model (resampled standardized
     prediction errors, parameters re-estimated in each replication).
     """
