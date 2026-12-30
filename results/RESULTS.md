@@ -539,9 +539,13 @@ Remaining material differences and their status:
   median absolute gap stays well above 0.5 bp. The pre-2009 source is therefore not the whole
   explanation; the cause is not identified.
 - **False discoveries in panels** (controlled systems): the paper reports none in all-null
-  panels and 1.5% with 115 alternatives. With 8 panels the all-null proportion moves in steps
-  of 12.5 points, so one panel with rejections produces the difference; the dependence between
-  series, which the paper does not specify, was not identified as the cause by a separate run.
+  panels and 1.5% with 115 alternatives, and does not specify how much of each shock is common
+  to the series. The table above uses a common share of one half, at which one of the 8 all-null
+  panels has rejections. With a common share of one quarter and the same seeds
+  (`exp2_panel_fdr_sensitivity.csv`) the all-null panels have no rejection, as in the paper,
+  and with 115 alternatives the false discovery proportion is 0.82%. The all-null difference
+  therefore depends on the common share; with 115 alternatives the proportion stays below the
+  paper's at both shares and that cause is not identified.
 - **D1 at T=5000, median transient share** and the D1 and D7 rejection rates: D1 has no
   transient component and its estimates sit on the boundary; the cause of the difference was
   not identified.

@@ -36,7 +36,7 @@ All use the paper's simulation and resampling counts. Times are approximate, on 
 | Command | Content | Paper | Time |
 |---|---|---|---|
 | `python -m exp.exp1_recovery` | Recovery of components in controlled systems | Table 1, S8 | 10 min |
-| `python -m exp.exp2_calibration` | Size and power of the test | Table 2, S13-S15 | 26 min |
+| `python -m exp.exp2_calibration` | Size and power of the test | Table 2, S13-S15 | 38 min |
 | `python -m exp.exp3_attenuation` | Attenuation of circulation | Table 3, S9, S10 | 3 min |
 | `python -m exp.exp4_decomposition` | Decomposition of ETF premiums | Table 5, S4, S5 | 15 min |
 | `python -m exp.exp5_economics` | Creations, NAV asynchrony, characteristics | Table 6 | < 1 min |

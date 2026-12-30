@@ -50,13 +50,13 @@ def summarize(samples: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def panel_study() -> pd.DataFrame:
+def panel_study(common_weight: float) -> pd.DataFrame:
     """False discovery proportions of Benjamini-Yekutieli in panels with common shocks."""
     rows = []
     for design_key, alternatives in enumerate((0, config.PANEL_ALTERNATIVES)):
         for panel in range(config.PANEL_COUNT):
             identifier = 100 * design_key + panel
-            data = simulate_panel(alternatives, rng_for(7, design_key, panel))
+            data = simulate_panel(alternatives, rng_for(7, design_key, panel), common_weight)
             out = parallel_map(
                 recovery.panel_series_test,
                 [(data[:, j], identifier, j) for j in range(config.PANEL_SERIES)],
@@ -105,7 +105,9 @@ def main() -> None:
         reporting.save_table(summarize(pd.DataFrame(samples)), "exp2_size_power")
     plot(summarize(pd.DataFrame(samples)))
     reporting.log("exp2: panels")
-    reporting.save_table(panel_study(), "exp2_panel_fdr")
+    reporting.save_table(panel_study(config.PANEL_COMMON_WEIGHT), "exp2_panel_fdr")
+    reporting.save_table(panel_study(config.PANEL_COMMON_WEIGHT_SENSITIVITY),
+                         "exp2_panel_fdr_sensitivity")
     reporting.log("exp2 done")
 
 

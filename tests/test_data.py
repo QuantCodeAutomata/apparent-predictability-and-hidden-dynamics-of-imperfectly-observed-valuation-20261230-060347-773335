@@ -16,9 +16,11 @@ def test_designs_have_unit_variance(rng, design):
 
 
 def test_panel_shape_and_common_shocks(rng):
-    panel = gs.simulate_panel(0, rng)
+    panel = gs.simulate_panel(0, rng, config.PANEL_COMMON_WEIGHT)
     assert panel.shape == (config.PANEL_LENGTH, config.PANEL_SERIES)
     assert np.corrcoef(panel[:, 0], panel[:, 1])[0, 1] > 0.3
+    independent = gs.simulate_panel(0, rng, 0.0)
+    assert abs(np.corrcoef(independent[:, 0], independent[:, 1])[0, 1]) < 0.2
 
 
 def test_circulation_system_has_prescribed_share(rng):

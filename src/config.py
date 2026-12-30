@@ -70,6 +70,7 @@ PANEL_ALTERNATIVES = 115  # series with a transient component; Section 4.3
 PANEL_COUNT = 8  # panels per design; Section 4.3
 PANEL_BOOT = 999  # null replications per series; Section 4.3
 PANEL_COMMON_WEIGHT = 0.5  # variance share of the common shock; not specified in the paper
+PANEL_COMMON_WEIGHT_SENSITIVITY = 0.25  # second share run for comparison; not specified in the paper
 EDGE_PHI = 0.99  # edge of phi reported as boundary estimate; Section 4.3
 EDGE_A = 0.011  # edge of a reported as boundary estimate; Section 4.3
 

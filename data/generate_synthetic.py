@@ -103,14 +103,17 @@ def simulate_alternative(design: str, n: int, rng: np.random.Generator) -> np.nd
     raise ValueError(f"unknown alternative: {design}")
 
 
-def simulate_panel(n_alternatives: int, rng: np.random.Generator) -> np.ndarray:
+def simulate_panel(n_alternatives: int, rng: np.random.Generator,
+                   common_weight: float) -> np.ndarray:
     """(PANEL_LENGTH, PANEL_SERIES) panel with GARCH-t shocks and a common shock.
 
     The first ``n_alternatives`` columns carry a persistent component plus a
     transient one (signal share ALT_SHARES[1]); the others are AR(1) series.
+    ``common_weight`` is the variance share of the shock common to all series.
     """
     total = config.PANEL_LENGTH + config.BURN_IN
-    weight = config.PANEL_COMMON_WEIGHT
+    weight = common_weight
+    assert 0.0 <= weight <= 1.0
     common = _shocks(total, "garch", rng)
     common_noise = _shocks(total, "garch", rng)
     share = config.ALT_SHARES[1]
