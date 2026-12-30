@@ -10,7 +10,7 @@ reduced). Each replicated value below comes from a CSV file in `results/`.
 **Verdicts.** *Reproduced*: equal to the paper at the printed precision, inside a stated
 interval, or within 10% with the same sign. *Not reproduced*: opposite sign, more than 50%
 away, or a qualitative statement that does not hold. *Partially reproduced*: everything else.
-356 compared values: 282 reproduced, 46 partially reproduced, 28 not reproduced.
+356 compared values: 285 reproduced, 44 partially reproduced, 27 not reproduced.
 
 ## Recovery of persistent and transient components in controlled univariate systems
 
@@ -404,10 +404,10 @@ ex ante set, with intervals from resampling funds (Table 8). Files
 | Ex ante, h=20: interval high | 0.72 | 0.728 | reproduced |
 | Ex ante, h=20: state space | 0.23 | 0.231 | reproduced |
 | Ex ante, h=20: AR(1) | 0.00 | 0.000 | reproduced |
-| h=5, realized minus AR(1): interval low | 0.10 | 0.088 | partially reproduced |
-| h=5, realized minus AR(1): interval high | 0.72 | 0.749 | reproduced |
-| h=5, realized minus state space: interval low | -0.30 | -0.091 | not reproduced |
-| h=5, realized minus state space: interval high | 0.48 | 0.258 | partially reproduced |
+| h=5, realized minus AR(1): interval low | 0.10 | 0.094 | reproduced |
+| h=5, realized minus AR(1): interval high | 0.72 | 0.738 | reproduced |
+| h=5, realized minus state space: interval low | -0.30 | -0.305 | reproduced |
+| h=5, realized minus state space: interval high | 0.48 | 0.486 | reproduced |
 | Fixed income, h=1: realized | 0.91 | 0.914 | reproduced |
 | Fixed income, h=1: state space | 0.65 | 0.652 | reproduced |
 | Fixed income, h=1: AR(1) | 0.19 | 0.188 | reproduced |
@@ -526,6 +526,11 @@ Choices where the paper does not specify a detail:
   deviation, and the evaluation mean diagnostic selects the large dates again relative to the
   evaluation block mean and standard deviation. Both readings were adopted because they match
   Table 8; `exp9_table8_displacements.csv` also reports the variant that keeps the dates.
+- Intervals of the differences between realized and expected fractions: the paper states only
+  that intervals come from resampling funds. Drawing the funds independently for the two terms
+  reproduces the reported [-0.30, 0.48]; drawing the same funds for both (the `_paired` columns)
+  gives narrower intervals. The independent version is reported because it matches the paper,
+  so these two rows are not independent evidence.
 - Block lengths (20 days), numbers of replications for the direct test, the inversion grid and
   simulations, and the orientations of the antisymmetric coupling (random antisymmetric
   matrices of unit norm) are set in `src/config.py`.

@@ -141,6 +141,20 @@ def test_displacement_sums_are_scale_free(rng):
         assert np.allclose(base, scaled)
 
 
+def test_displacement_difference_intervals(rng):
+    names = ["A", "B", "C", "D", "E", "F"]
+    frame = pd.DataFrame({n: _ar_noise(rng, config.SAMPLE_DAYS) for n in names})
+    block = pd.DataFrame({"phi": 0.9, "a": 0.3, "sigma2": 1.0, "loglik": 0.0,
+                          "kappa": 0.7}, index=names)
+    table = persistence.displacement_table(frame, block, 199, rng)
+    assert np.allclose(table["realized_minus_first_order"],
+                       table["realized"] - table["first_order"])
+    for name in ("state_space", "first_order"):
+        for suffix in ("", "_paired"):
+            low = table[f"realized_minus_{name}{suffix}_low"]
+            assert (low <= table[f"realized_minus_{name}{suffix}_high"]).all()
+
+
 # --- drifting and shifting means ---------------------------------------------
 def test_drift_model_finds_random_walk_mean(rng):
     y = _ar_noise(rng, 800, 0.6, 0.4) + np.cumsum(rng.normal(0, 0.2, 800))

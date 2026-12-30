@@ -120,7 +120,13 @@ def displacement_sums(x: np.ndarray, row: pd.Series, mode: str) -> np.ndarray:
 def displacement_table(frame: pd.DataFrame, block: pd.DataFrame, reps: int,
                        rng: np.random.Generator) -> pd.DataFrame:
     """Remaining fraction of large displacements, pooled over the funds of ``block``,
-    with 95% intervals from resampling funds."""
+    with 95% intervals from resampling funds.
+
+    The intervals of the differences draw the funds independently for the realized
+    and the expected term (matches Section 5.7); the ``_paired`` columns use the
+    same funds for both terms.
+    """
+    independent = rng.spawn(1)[0]
     rows = []
     for mode in DISPLACEMENT_MODES:
         sums = np.stack([displacement_sums(frame[t].to_numpy(), block.loc[t], mode)
@@ -130,12 +136,15 @@ def displacement_table(frame: pd.DataFrame, block: pd.DataFrame, reps: int,
         resampled = sums[draws].sum(axis=1)  # (reps, 4, horizons)
         point = total[:3] / total[3]
         boot = resampled[:, :3] / resampled[:, 3:4]
+        others = independent.integers(0, len(block), size=(reps, len(block)))
+        resampled_others = sums[others].sum(axis=1)
+        expected = resampled_others[:, 1:3] / resampled_others[:, 3:4]
         for k, h in enumerate(config.DISPLACEMENT_HORIZONS):
             row = {"deviation_from": mode, "horizon": h, "funds": len(block)}
             columns = {"realized": boot[:, 0, k], "state_space": boot[:, 1, k],
                        "first_order": boot[:, 2, k],
-                       "realized_minus_state_space": boot[:, 0, k] - boot[:, 1, k],
-                       "realized_minus_first_order": boot[:, 0, k] - boot[:, 2, k]}
+                       "realized_minus_state_space": boot[:, 0, k] - expected[:, 0, k],
+                       "realized_minus_first_order": boot[:, 0, k] - expected[:, 1, k]}
             values = {"realized": point[0, k], "state_space": point[1, k],
                       "first_order": point[2, k],
                       "realized_minus_state_space": point[0, k] - point[1, k],
@@ -143,5 +152,9 @@ def displacement_table(frame: pd.DataFrame, block: pd.DataFrame, reps: int,
             for name, sample in columns.items():
                 row[name] = values[name]
                 row[f"{name}_low"], row[f"{name}_high"] = np.quantile(sample, [0.025, 0.975])
+            for name, j in (("state_space", 1), ("first_order", 2)):
+                low, high = np.quantile(boot[:, 0, k] - boot[:, j, k], [0.025, 0.975])
+                row[f"realized_minus_{name}_paired_low"] = low
+                row[f"realized_minus_{name}_paired_high"] = high
             rows.append(row)
     return pd.DataFrame(rows)
