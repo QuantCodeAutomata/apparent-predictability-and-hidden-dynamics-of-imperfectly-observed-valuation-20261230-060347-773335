@@ -132,19 +132,20 @@ def moment_estimator(x: np.ndarray) -> Latent:
     """V_X = G1 G2^{-1} G1, Phi = G2 G1^{-1}, N = G0 - V_X (Proposition 4(e)).
 
     Admissible when the implied covariances are covariances: V_X (symmetrised)
-    positive definite and N positive semidefinite.
+    positive definite and N positive semidefinite. The latent lag one matrix
+    Phi V_X equals Gamma_Y(1) identically, which the noise leaves unchanged
+    (Proposition 4).
     """
     x = center(x)
     g0, g1, g2 = (autocovariance(x, lag) for lag in (0, 1, 2))
     v = g1 @ np.linalg.solve(g2, g1)
     v = 0.5 * (v + v.T)
-    phi = np.linalg.solve(g1.T, g2.T).T
     tolerance = -1e-10 * np.trace(g0)
     admissible = (np.linalg.eigvalsh(v).min() > 0
                   and np.linalg.eigvalsh(g0 - v).min() >= tolerance)
     if not admissible:
         return Latent(False, float("nan"))
-    return Latent(True, decomposition(v, phi @ v).share)
+    return Latent(True, decomposition(v, g1).share)
 
 
 def moment_bootstrap(x: np.ndarray, reps: int, rng: np.random.Generator) -> tuple[float, float]:

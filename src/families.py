@@ -30,8 +30,8 @@ class Family(NamedTuple):
 def clip_robust(x: np.ndarray, width: float = config.CLIP_ROBUST_SD) -> np.ndarray:
     """Clip each column at ``width`` robust standard deviations (1.4826 MAD) around
     its median."""
-    median = np.median(x, axis=0)
-    scale = 1.4826 * np.median(np.abs(x - median), axis=0)
+    median = np.nanmedian(x, axis=0)
+    scale = 1.4826 * np.nanmedian(np.abs(x - median), axis=0)
     return np.clip(x, median - width * scale, median + width * scale)
 
 

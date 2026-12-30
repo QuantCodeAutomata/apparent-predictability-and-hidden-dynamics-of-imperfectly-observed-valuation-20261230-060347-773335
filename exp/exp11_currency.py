@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from data import data_loader
-from src import config, currency, funds, inference, reporting
+from src import config, currency, families, funds, inference, reporting
 from src.parallel import parallel_map
 
 
@@ -96,7 +96,13 @@ def main() -> None:
                   f"{gaps.index[0].date()} to {gaps.index[-1].date()}; sources {fx.sources}")
     table = table_s11(gaps)
     reporting.save_table(table, "exp11_tableS11_currency")
-    reporting.save_table(summary(table), "exp11_summary")
+    # The limited series (gaps clipped around their medians, Section 4.4) separate
+    # the effect of isolated outlying quotes from the rest of the series.
+    limited = pd.DataFrame(families.clip_robust(gaps.to_numpy(dtype=float)),
+                           index=gaps.index, columns=gaps.columns)
+    summaries = pd.concat([summary(table), summary(table_s11(limited))])
+    summaries.insert(0, "series", ["as recorded", "limited"])
+    reporting.save_table(summaries, "exp11_summary")
     plot(table)
     panel = data_loader.load_etf_panel()
     frame = funds.premium_frame(panel)

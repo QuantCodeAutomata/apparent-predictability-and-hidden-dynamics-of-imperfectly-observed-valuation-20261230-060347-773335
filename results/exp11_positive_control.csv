@@ -1,0 +1,5 @@
+set,noise_to_series_variance,series,draws,attributed_median,attributed_q25,attributed_q75,median_abs_phi_change
+Currency gaps,0.25,17,20,1.00053,0.99307,1.0085,0
+Currency gaps,1,17,20,0.992011,0.987338,0.993325,0
+Funds of the full sample set,0.25,116,20,0.999423,0.95729,1.03985,0.0105469
+Funds of the full sample set,1,116,20,0.979747,0.952796,1.00689,0.0265625

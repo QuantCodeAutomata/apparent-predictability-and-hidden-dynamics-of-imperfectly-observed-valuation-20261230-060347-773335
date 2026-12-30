@@ -1,0 +1,2 @@
+crosses,days_median,median_abs_gap_bp,kappa_min,kappa_max,kappa_median,kappa_median_low,kappa_median_high,predicted_median_pct,realized_median_pct,difference_min,difference_max,lr_rejections_by,rejected_admissible,min_transient_share_pct,median_transient_share_pct,phi_at_least_099,kpss_rejections,state_space_gain_median_pct,state_space_gain_max_pct,clark_west_rejections_by
+17,5013,1.53098,0.975571,1.01024,0.999488,0.994791,1.00172,49.9849,49.9054,-0.346442,0.0940805,16,16,99.929,99.9921,14,14,0.474583,28.4491,13
