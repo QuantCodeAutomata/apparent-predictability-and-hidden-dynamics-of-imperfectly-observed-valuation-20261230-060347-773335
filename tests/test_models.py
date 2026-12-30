@@ -155,6 +155,12 @@ def test_break_model_finds_level_shift(rng):
     assert abs(drift.fit_break_mean(y)["date"] - 200) <= 5
 
 
+def test_larger_break_penalty_moves_preference_away_from_break():
+    bic_values = {"M0": 100.0, "M1": 105.0, "M2": 98.0}
+    assert drift.preferred_model(bic_values, config.BREAK_BIC_EXTRA, 483) == "M2"
+    assert drift.preferred_model(bic_values, config.BREAK_BIC_EXTRA + 1, 483) == "M0"
+
+
 def test_lr_mixture_pvalue_and_half_life():
     assert drift.lr_pvalue(0.0) == 1.0
     assert drift.lr_pvalue(2.705543) == pytest.approx(0.05, abs=1e-4)

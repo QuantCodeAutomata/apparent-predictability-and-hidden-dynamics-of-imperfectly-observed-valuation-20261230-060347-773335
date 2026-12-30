@@ -100,8 +100,11 @@ def main() -> None:
     # the effect of isolated outlying quotes from the rest of the series.
     limited = pd.DataFrame(families.clip_robust(gaps.to_numpy(dtype=float)),
                            index=gaps.index, columns=gaps.columns)
-    summaries = pd.concat([summary(table), summary(table_s11(limited))])
-    summaries.insert(0, "series", ["as recorded", "limited"])
+    # Sensitivity to the data provider: the days served by the Massive history only.
+    massive = gaps.loc[config.FX_MASSIVE_START:]
+    summaries = pd.concat([summary(table), summary(table_s11(limited)),
+                           summary(table_s11(massive))])
+    summaries.insert(0, "series", ["as recorded", "limited", "Massive history only"])
     reporting.save_table(summaries, "exp11_summary")
     plot(table)
     panel = data_loader.load_etf_panel()

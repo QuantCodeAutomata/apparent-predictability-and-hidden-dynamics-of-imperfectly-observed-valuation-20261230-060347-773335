@@ -159,6 +159,13 @@ def bic(loglik: float, parameters: int, n: int) -> float:
     return -2.0 * loglik + parameters * np.log(n)
 
 
+def preferred_model(bic_values: dict, break_extra: int, n: int) -> str:
+    """Model of smallest BIC when M2 is charged ``break_extra`` parameters beyond M0."""
+    adjusted = dict(bic_values)
+    adjusted["M2"] += (break_extra - config.BREAK_BIC_EXTRA) * np.log(n)
+    return min(adjusted, key=adjusted.get)
+
+
 def compare_models(y: np.ndarray) -> dict:
     """All three descriptions of one series (basis points).
 
@@ -178,13 +185,16 @@ def compare_models(y: np.ndarray) -> dict:
     bic_values = {
         "M0": bic0,
         "M1": bic(free.loglik, 5, n),
-        "M2": bic0 + bic(m2["fit"].loglik, 6, n) - bic(concentrated.loglik, 4, n),
+        "M2": bic0 + bic(m2["fit"].loglik, 4 + config.BREAK_BIC_EXTRA, n)
+        - bic(concentrated.loglik, 4, n),
     }
     out = {
         "lr": lr, "p_value": lr_pvalue(lr),
         "zero_drift": bool(free.loglik - m0.loglik <= 1e-6),
         "negative_phi": bool(free.phi < 0),
-        "preferred": min(bic_values, key=bic_values.get),
+        "preferred": preferred_model(bic_values, config.BREAK_BIC_EXTRA, n),
+        **{f"preferred_extra{k}": preferred_model(bic_values, k, n)
+           for k in config.BREAK_BIC_EXTRA_SENSITIVITY},
         "phi_M0": m0.phi, "a_M0": m0.a, "phi_M1": m1.phi, "a_M1": m1.a, "lam_M1": m1.lam,
         "phi_M2": m2["fit"].phi, "a_M2": m2["fit"].a, "break_index": m2["date"],
     }

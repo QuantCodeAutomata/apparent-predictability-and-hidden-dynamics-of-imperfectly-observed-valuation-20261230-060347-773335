@@ -57,6 +57,13 @@ def main() -> None:
     reporting.save_table(pd.DataFrame([_summary(n, compared[m]) for n, m in sets.items()]),
                          "exp10_models")
 
+    reporting.save_table(pd.DataFrame([
+        {"set": name, "M2_extra_parameters": k,
+         **{f"bic_{m}": int((compared.loc[mask, f"preferred_extra{k}"] == m).sum())
+            for m in ("M0", "M1", "M2")}}
+        for name, mask in sets.items() for k in config.BREAK_BIC_EXTRA_SENSITIVITY
+    ]), "exp10_bic_sensitivity")
+
     split, horizons = config.ESTIMATION_DAYS, config.FORECAST_HORIZONS
     scores = parallel_map(drift.frozen_forecast_r2, [(y, split, horizons) for y in series])
     r2 = {m: np.array([s[m] for s in scores]) for m in ("M0", "M1")}

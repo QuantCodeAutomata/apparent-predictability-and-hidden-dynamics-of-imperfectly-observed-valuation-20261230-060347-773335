@@ -1,2 +1,4 @@
-crosses,days_median,median_abs_gap_bp,kappa_min,kappa_max,kappa_median,kappa_median_low,kappa_median_high,predicted_median_pct,realized_median_pct,difference_min,difference_max,lr_rejections_by,rejected_admissible,min_transient_share_pct,median_transient_share_pct,phi_at_least_099,kpss_rejections,state_space_gain_median_pct,state_space_gain_max_pct,clark_west_rejections_by
-17,5013,1.53098,0.975571,1.01024,0.999488,0.994791,1.00172,49.9849,49.9054,-0.346442,0.0940805,16,16,99.929,99.9921,14,14,0.474583,28.4491,13
+series,crosses,days_median,median_abs_gap_bp,kappa_min,kappa_max,kappa_median,kappa_median_low,kappa_median_high,predicted_median_pct,realized_median_pct,difference_min,difference_max,lr_rejections_by,rejected_admissible,min_transient_share_pct,median_transient_share_pct,phi_at_least_099,kpss_rejections,state_space_gain_median_pct,state_space_gain_max_pct,clark_west_rejections_by
+as recorded,17,5013,1.53098,0.975571,1.01024,0.999488,0.994791,1.00172,49.9849,49.9054,-0.346442,0.0940805,16,16,99.929,99.9921,14,14,0.474583,28.4491,13
+limited,17,5013,1.53098,0.601936,1.0485,0.939443,0.902266,0.96098,47.3784,46.512,-0.0779111,0.068599,17,17,99.864,99.9582,17,16,4.87124,21.96,17
+Massive history only,17,3554,1.35348,0.868742,1.01564,1.00293,0.997704,1.00798,49.9913,49.7626,-0.0727474,0.0639125,16,16,99.7828,99.9877,13,14,0.465127,7.37701,8

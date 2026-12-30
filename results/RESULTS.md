@@ -433,7 +433,8 @@ blocks.
 ## Drifting or shifting means as alternatives to slow correction
 
 Constant mean (M0), random walk mean (M1) and single break (M2) for the funds (Table S12,
-Figure S3). Files `exp10_models.csv`, `exp10_forecasts.csv`, `exp10_likelihood_profile.csv`
+Figure S3). Files `exp10_models.csv`, `exp10_forecasts.csv`, `exp10_likelihood_profile.csv`,
+`exp10_bic_sensitivity.csv`
 and `.png`.
 
 | Metric | Paper | Replication | Verdict |
@@ -532,9 +533,11 @@ Choices where the paper does not specify a detail:
 Remaining material differences and their status:
 - **Currency rows of Table 4 and Table S11** (median absolute gap, range of benchmark errors,
   largest state space gain, circulation shares and p values): the unclipped circulation shares
-  are driven by extreme observations (see the clipped row). For the other items the closing
-  values differ from the paper's, but their effect was not isolated, so the cause is not
-  identified.
+  are driven by extreme observations (see the clipped row). Restricting the sample to the days
+  served by Massive alone (`exp11_summary.csv`, row "Massive history only") lowers the largest
+  state space gain toward the paper's value but leaves it more than twice as large, while the
+  median absolute gap stays well above 0.5 bp. The pre-2009 source is therefore not the whole
+  explanation; the cause is not identified.
 - **False discoveries in panels** (controlled systems): the paper reports none in all-null
   panels and 1.5% with 115 alternatives. With 8 panels the all-null proportion moves in steps
   of 12.5 points, so one panel with rejections produces the difference; the dependence between
@@ -545,8 +548,11 @@ Remaining material differences and their status:
 - **Drifting and shifting means**: fewer funds with zero drift variance and different BIC
   counts for M1 and M2, and a slower M0 latent speed than in Table S12. The M0 median here
   uses the exact diffuse likelihood for the mean; the sample mean estimator of the
-  decomposition gives a median closer to the paper's (`exp4_table5_panel_b.csv`). The cause of
-  the BIC count differences was not identified.
+  decomposition gives a median closer to the paper's (`exp4_table5_panel_b.csv`). The paper
+  does not specify how many parameters the break adds in BIC. The count of funds preferring M2
+  depends strongly on it (`exp10_bic_sensitivity.csv`): the paper's counts lie between the
+  results for two and three added parameters. The table above uses two (second mean and break
+  date).
 - **Interval of realized minus state space persistence at h=5** is narrower than the paper's;
   both include zero. The cause was not identified.
 

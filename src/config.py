@@ -152,6 +152,8 @@ DISPLACEMENT_BOOT = 999  # fund resampling replications; not specified in the pa
 
 # --- Drifting and shifting means (Sections 4.4, S7; Table S12) ---------------
 BREAK_RANGE = (0.15, 0.85)  # admissible break dates as fraction of the sample; Section 4.4
+BREAK_BIC_EXTRA = 2  # parameters M2 adds to M0 in BIC (second mean, date); not specified in the paper
+BREAK_BIC_EXTRA_SENSITIVITY = (1, 2, 3)  # counts compared in exp10; not specified in the paper
 DRIFT_PHI_STARTS = (-0.5, 0.2, 0.6, 0.85, 0.95)  # starting values of M1; not specified
 DIFFUSE_VARIANCE = 1e7  # prior variance of the diffuse mean state (unit series variance)
 PROFILE_SPEEDS = np.round(np.concatenate([
