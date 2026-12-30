@@ -82,22 +82,51 @@ def simulate_null(z: np.ndarray, phi: float, method: str,
     return _recursion(first, shocks, phi)
 
 
-def lr_test(y: np.ndarray, reps: int, rng: np.random.Generator,
-            method: str = "resample") -> TestResult:
-    """Parametric bootstrap likelihood ratio test of a = 1.
-
-    Both models are re-estimated in each of ``reps`` replications;
-    p = (1 + #{LR* >= LR}) / (reps + 1).
-    """
-    z = demean(y)
+def lr_statistic(y: np.ndarray) -> tuple[float, ss.Fit, ss.Fit]:
+    """(LR of the state space model against the AR(1), state space fit, AR(1) fit)."""
     state_space, ar1 = estimate(y)
     lr = 2.0 * (state_space.loglik - ar1.loglik)
-    if lr <= 1e-8:
+    return (lr if lr > 1e-8 else 0.0), state_space, ar1
+
+
+def null_distribution(y: np.ndarray, reps: int, rng: np.random.Generator,
+                      method: str = "resample") -> np.ndarray:
+    """LR statistics of ``reps`` series simulated under the AR(1) fitted to ``y``."""
+    z = demean(y)
+    phi = ss.fit_ar1(z).phi
+    return np.array([lr_statistic(simulate_null(z, phi, method, rng))[0]
+                     for _ in range(reps)])
+
+
+def bootstrap_pvalue(lr: float, null: np.ndarray) -> float:
+    """p = (1 + #{LR* >= LR}) / (reps + 1); one when the statistic is zero."""
+    if lr <= 0.0:
+        return 1.0
+    return (1.0 + np.count_nonzero(null >= lr)) / (null.size + 1.0)
+
+
+def lr_test(y: np.ndarray, reps: int, rng: np.random.Generator,
+            method: str = "resample", sequential: bool = False) -> TestResult:
+    """Parametric bootstrap likelihood ratio test of a = 1.
+
+    Both models are re-estimated in each of ``reps`` replications. With
+    ``sequential`` the replications stop once the p-value is certain to exceed
+    TEST_LEVEL; rejections at that level or below are unchanged, and p-values above
+    it are lower bounds.
+    """
+    z = demean(y)
+    lr, state_space, ar1 = lr_statistic(y)
+    if lr <= 0.0:
         return TestResult(0.0, 1.0, state_space, ar1)
+    max_exceed = config.TEST_LEVEL * (reps + 1) - 1.0 if sequential else reps
     exceed = 0
     for _ in range(reps):
-        null_ss, null_ar = estimate(simulate_null(z, ar1.phi, method, rng))
-        exceed += 2.0 * (null_ss.loglik - null_ar.loglik) >= lr
+        draw = demean(simulate_null(z, ar1.phi, method, rng))
+        null_ar = ss.fit_ar1(draw)
+        threshold = null_ar.loglik + 0.5 * lr
+        exceed += ss.fit_state_space(draw, null_ar, threshold).loglik >= threshold
+        if exceed > max_exceed:
+            break
     return TestResult(lr, (1.0 + exceed) / (reps + 1.0), state_space, ar1)
 
 

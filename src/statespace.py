@@ -17,6 +17,8 @@ from src import config
 
 _LOG_2PI = np.log(2.0 * np.pi)
 _STEADY_TOL = 1e-12
+_GRID_PHI, _GRID_A = (g.ravel() for g in np.meshgrid(config.PHI_GRID, config.A_GRID,
+                                                     indexing="ij"))
 
 
 class Fit(NamedTuple):
@@ -100,25 +102,89 @@ def _fit_ar1(y: np.ndarray, phi_max: float, coarse_step: float, levels: int) -> 
     return best_phi, best_s2, best_ll
 
 
+_BLOCK = 16  # time steps between logarithm updates and steady state checks
+
+
 @njit(cache=True)
-def _refine(y: np.ndarray, phi0: float, a0: float, dphi: float, da: float, levels: int,
-            phi_max: float, a_min: float) -> tuple:
-    """5x5 grids around the current best point, re-centred while the likelihood
+def _batch_loglik(y: np.ndarray, phi: np.ndarray, a: np.ndarray) -> tuple:
+    """Concentrated log likelihoods and scales at many (phi, a) points at once.
+
+    Same Kalman recursion as ``_concentrated_loglik``; the loop over points is inside
+    the loop over time, and the gains are frozen once every variance has converged.
+    """
+    n = y.shape[0]
+    size = phi.shape[0]
+    phi2 = phi * phi
+    q = a * (1.0 - phi2)
+    r = 1.0 - a
+    p = a.copy()
+    x = np.zeros(size)
+    product = np.ones(size)
+    sum_log_f = np.zeros(size)
+    sum_v2_f = np.zeros(size)
+    t = 0
+    steady = False
+    while t < n and not steady:
+        end = min(t + _BLOCK, n)
+        for s in range(t, end):
+            value = y[s]
+            for k in range(size):
+                f = p[k] + r[k]
+                gain = p[k] / f
+                v = value - x[k]
+                product[k] *= f
+                sum_v2_f[k] += v * v / f
+                x[k] = phi[k] * (x[k] + gain * v)
+                p[k] = phi2[k] * p[k] * (1.0 - gain) + q[k]
+        t = end
+        steady = True
+        for k in range(size):
+            sum_log_f[k] += np.log(product[k])
+            product[k] = 1.0
+            if abs(phi2[k] * p[k] * (1.0 - p[k] / (p[k] + r[k])) + q[k] - p[k]) >= _STEADY_TOL:
+                steady = False
+    if t < n:
+        f = p + r
+        inverse = 1.0 / f
+        carry = phi * (1.0 - p * inverse)
+        load = phi * p * inverse
+        for s in range(t, n):
+            value = y[s]
+            for k in range(size):
+                v = value - x[k]
+                sum_v2_f[k] += v * v * inverse[k]
+                x[k] = carry[k] * x[k] + load[k] * value
+        sum_log_f += (n - t) * np.log(f)
+    sigma2 = sum_v2_f / n
+    loglik = -0.5 * (n * (_LOG_2PI + 1.0) + n * np.log(sigma2) + sum_log_f)
+    return loglik, sigma2
+
+
+@njit(cache=True)
+def _refine(y: np.ndarray, phi0: float, a0: float, ll0: float, s20: float, dphi: float,
+            da: float, levels: int, phi_max: float, a_min: float,
+            stop_loglik: float) -> tuple:
+    """3x3 grids around the current best point, re-centred while the likelihood
     improves and halved when it does not."""
-    best_phi, best_a = phi0, a0
-    best_ll, best_s2 = _concentrated_loglik(y, phi0, a0)
+    best_phi, best_a, best_ll, best_s2 = phi0, a0, ll0, s20
+    phis = np.empty(8)
+    shares = np.empty(8)
     halvings = 0
-    while halvings < levels:
+    while halvings <= levels and best_ll < stop_loglik:
         centre_phi, centre_a, centre_ll = best_phi, best_a, best_ll
-        for i in range(-2, 3):
-            phi = min(max(centre_phi + i * dphi, -phi_max), phi_max)
-            for j in range(-2, 3):
+        k = 0
+        for i in range(-1, 2):
+            for j in range(-1, 2):
                 if i == 0 and j == 0:
                     continue
-                a = min(max(centre_a + j * da, a_min), 1.0)
-                ll, s2 = _concentrated_loglik(y, phi, a)
-                if ll > best_ll:
-                    best_ll, best_s2, best_phi, best_a = ll, s2, phi, a
+                phis[k] = min(max(centre_phi + i * dphi, -phi_max), phi_max)
+                shares[k] = min(max(centre_a + j * da, a_min), 1.0)
+                k += 1
+        ll, s2 = _batch_loglik(y, phis, shares)
+        best = np.argmax(ll)
+        if ll[best] > best_ll:
+            best_ll, best_s2 = ll[best], s2[best]
+            best_phi, best_a = phis[best], shares[best]
         if best_ll - centre_ll < 1e-7:
             dphi *= 0.5
             da *= 0.5
@@ -127,33 +193,33 @@ def _refine(y: np.ndarray, phi0: float, a0: float, dphi: float, da: float, level
 
 
 @njit(cache=True)
-def _grid_search(y: np.ndarray, phi_grid: np.ndarray, a_grid: np.ndarray, n_starts: int,
-                 levels: int, phi_max: float, a_min: float, dphi: float, da: float) -> tuple:
-    """Coarse grid, then refinement of the best n_starts mutually distant points."""
-    n_phi = phi_grid.shape[0]
-    n_a = a_grid.shape[0]
-    surface = np.empty((n_phi, n_a))
-    for i in range(n_phi):
-        for j in range(n_a):
-            surface[i, j] = _concentrated_loglik(y, phi_grid[i], a_grid[j])[0]
-    order = np.argsort(-surface.ravel(), kind="mergesort")
-    chosen_phi = np.full(n_starts, np.inf)
-    chosen_a = np.full(n_starts, np.inf)
-    best = (0.0, 1.0, 1.0, -np.inf)
+def _grid_search(y: np.ndarray, phis: np.ndarray, shares: np.ndarray, n_starts: int,
+                 levels: int, phi_max: float, a_min: float, dphi: float, da: float,
+                 stop_loglik: float) -> tuple:
+    """Coarse grid, then refinement of the best n_starts mutually distant points.
+
+    The search returns as soon as the log likelihood reaches ``stop_loglik``.
+    """
+    surface, scales = _batch_loglik(y, phis, shares)
+    order = np.argsort(-surface, kind="mergesort")
+    top = order[0]
+    best = (phis[top], shares[top], scales[top], surface[top])
+    chosen = np.empty(n_starts, dtype=np.int64)
     found = 0
     for k in order:
-        phi = phi_grid[k // n_a]
-        a = a_grid[k % n_a]
+        if best[3] >= stop_loglik:
+            break
         distinct = True
         for m in range(found):
-            if abs(phi - chosen_phi[m]) <= 2 * dphi and abs(a - chosen_a[m]) <= 2 * da:
+            if (abs(phis[k] - phis[chosen[m]]) <= 2 * dphi
+                    and abs(shares[k] - shares[chosen[m]]) <= 2 * da):
                 distinct = False
         if not distinct:
             continue
-        chosen_phi[found] = phi
-        chosen_a[found] = a
+        chosen[found] = k
         found += 1
-        candidate = _refine(y, phi, a, dphi, da, levels, phi_max, a_min)
+        candidate = _refine(y, phis[k], shares[k], surface[k], scales[k], dphi, da,
+                            levels, phi_max, a_min, stop_loglik)
         if candidate[3] > best[3]:
             best = candidate
         if found == n_starts:
@@ -169,13 +235,19 @@ def fit_ar1(y: np.ndarray) -> Fit:
     return Fit(phi, 1.0, s2, ll)
 
 
-def fit_state_space(y: np.ndarray, ar1: Fit | None = None) -> Fit:
-    """ML estimate of the state space model for a zero-mean series; includes a = 1."""
+def fit_state_space(y: np.ndarray, ar1: Fit | None = None,
+                    stop_loglik: float = np.inf) -> Fit:
+    """ML estimate of the state space model for a zero-mean series; includes a = 1.
+
+    With ``stop_loglik`` the search stops at the first point reaching it (used by the
+    bootstrap, which only needs to know whether the likelihood ratio is exceeded).
+    """
     y = np.ascontiguousarray(y, dtype=float)
     assert y.ndim == 1 and y.size >= 3 and np.isfinite(y).all(), "invalid series"
     phi, a, s2, ll = _grid_search(
-        y, config.PHI_GRID, config.A_GRID, config.GRID_STARTS, config.GRID_LEVELS,
+        y, _GRID_PHI, _GRID_A, config.GRID_STARTS, config.GRID_LEVELS,
         config.PHI_MAX, config.A_MIN, config.PHI_REFINE_STEP, config.A_REFINE_STEP,
+        stop_loglik,
     )
     ar1 = ar1 or fit_ar1(y)
     if ar1.loglik >= ll:
