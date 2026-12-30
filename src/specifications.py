@@ -52,10 +52,14 @@ def two_components(y: np.ndarray) -> dict:
 
 
 def window_estimate(y: np.ndarray) -> dict:
-    """Model of Proposition 3(c) in one window with its own mean."""
+    """Model of Proposition 3(c) in one window with its own mean.
+
+    The model is admissible when 0 < phi < 1 and a white component is present
+    (a < 1); at a = 1 the fit is a first order autoregression.
+    """
     z = inference.demean(y)
     fit = ss.fit_state_space(z)
-    admissible = ss.is_admissible(fit.phi)
+    admissible = ss.is_admissible(fit.phi) and fit.a < 1.0
     return {
         "admissible": admissible,
         "transient_share": ss.transient_share(fit.phi, fit.a),
