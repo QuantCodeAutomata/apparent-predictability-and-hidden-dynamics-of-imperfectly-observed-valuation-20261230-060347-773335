@@ -127,9 +127,18 @@ def test_displacement_sums_first_order_fraction(rng):
     fit = ss.fit_state_space(past)
     row = pd.Series({"phi": fit.phi, "a": fit.a, "sigma2": fit.sigma2,
                      "loglik": fit.loglik, "kappa": 0.7})
-    sums = persistence.displacement_sums(x, row, False)
+    sums = persistence.displacement_sums(x, row, "estimation mean")
     expected = np.array([0.3**h for h in config.DISPLACEMENT_HORIZONS])
     assert np.allclose(sums[2] / sums[3], expected)
+
+
+def test_displacement_sums_are_scale_free(rng):
+    x = _ar_noise(rng, config.SAMPLE_DAYS)
+    row = pd.Series({"phi": 0.9, "a": 0.3, "sigma2": 1.0, "loglik": 0.0, "kappa": 0.7})
+    for mode in persistence.DISPLACEMENT_MODES:
+        base = persistence.displacement_sums(x, row, mode)
+        scaled = persistence.displacement_sums(5.0 * x + 2.0, row, mode)
+        assert np.allclose(base, scaled)
 
 
 # --- drifting and shifting means ---------------------------------------------

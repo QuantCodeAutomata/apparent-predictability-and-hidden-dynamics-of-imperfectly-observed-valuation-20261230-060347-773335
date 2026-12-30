@@ -1,0 +1,37 @@
+set,rival,reference,horizon,funds,median_pct,low_pct,high_pct,positive_pct
+Ex ante set,mean,state_space,1,85,4.67709,2.09263,9.56087,87.0588
+Ex ante set,mean,state_space,5,85,3.30034,1.24892,5.26456,85.8824
+Ex ante set,mean,state_space,20,85,0.636882,0.137881,1.40686,70.5882
+Ex ante set,ar1,state_space,1,85,3.56863,1.74701,5.30584,88.2353
+Ex ante set,ar1,state_space,5,85,2.74478,1.11319,4.73301,84.7059
+Ex ante set,ar1,state_space,20,85,0.636882,0.137881,1.39465,69.4118
+Ex ante set,ar_bic,state_space,1,85,2.32222,1.44989,3.18596,88.2353
+Ex ante set,ar_bic,state_space,5,85,1.61522,0.619345,2.6865,81.1765
+Ex ante set,ar_bic,state_space,20,85,0.412332,0.0506743,1.2006,65.8824
+Ex ante set,arma11,state_space,1,85,-0.000855172,-0.00124832,0.000942655,47.0588
+Ex ante set,arma11,state_space,5,85,0.000217136,-0.000940598,0.00129139,51.7647
+Ex ante set,arma11,state_space,20,85,-1.88912e-05,-0.000327958,0.000608036,49.4118
+Ex ante set,local_level,state_space,1,85,0.803234,0.221444,1.2688,80
+Ex ante set,local_level,state_space,5,85,1.33772,0.164789,2.14773,76.4706
+Ex ante set,local_level,state_space,20,85,1.69595,0.029964,3.57321,70.5882
+Ex ante set,linear,state_space,1,85,3.56641,1.74826,5.30756,88.2353
+Ex ante set,linear,state_space,5,85,2.73836,1.11678,4.73694,84.7059
+Ex ante set,linear,state_space,20,85,0.636882,0.137881,1.39458,69.4118
+Ex ante set,ar2,state_space,1,85,1.72823,1.07751,3.3073,87.0588
+Ex ante set,ar2,state_space,5,85,1.76655,0.501783,3.28899,80
+Ex ante set,ar2,state_space,20,85,0.587428,0.0911075,1.3112,69.4118
+Outside the ex ante set,linear,state_space,1,68,0.441756,0.148547,0.862188,77.9412
+Outside the ex ante set,linear,state_space,5,68,0.0389735,5.90723e-08,0.118697,64.7059
+Outside the ex ante set,linear,state_space,20,68,7.93561e-07,0,0.000329275,57.3529
+"Ex ante, Alternative and multi-asset",linear,state_space,1,5,3.11644,0.711413,6.22523,80
+"Ex ante, Alternative and multi-asset",linear,state_space,5,5,2.04571,0.323092,5.53565,80
+"Ex ante, Alternative and multi-asset",linear,state_space,20,5,0.348522,-0.449312,4.23272,60
+"Ex ante, Fixed income",linear,state_space,1,24,9.72291,8.00777,13.4769,100
+"Ex ante, Fixed income",linear,state_space,5,24,15.764,8.0053,18.8353,95.8333
+"Ex ante, Fixed income",linear,state_space,20,24,1.46412,0.841637,4.33491,79.1667
+"Ex ante, International equity",linear,state_space,1,3,1.67267,-0.282809,4.9157,100
+"Ex ante, International equity",linear,state_space,5,3,1.11258,-0.564045,4.60096,100
+"Ex ante, International equity",linear,state_space,20,3,0.0595432,-0.659606,1.3036,66.6667
+"Ex ante, US equity",linear,state_space,1,53,1.81191,0.419521,4.04216,83.0189
+"Ex ante, US equity",linear,state_space,5,53,1.14874,-0.0464518,3.86025,79.2453
+"Ex ante, US equity",linear,state_space,20,53,0.412332,-0.016622,1.4443,66.0377

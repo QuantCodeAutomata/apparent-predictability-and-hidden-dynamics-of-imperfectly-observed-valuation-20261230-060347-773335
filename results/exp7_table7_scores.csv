@@ -1,0 +1,43 @@
+set,funds,model,horizon,r2_pct,log_score_gain_nats,mae_reduction_pct
+Ex ante set,85,no_change,1,0,0,0
+Ex ante set,85,no_change,5,0,0,0
+Ex ante set,85,no_change,20,0,0,0
+Ex ante set,85,mean,1,37.3047,0.23382,19.0787
+Ex ante set,85,mean,5,39.0259,0.248611,21.4641
+Ex ante set,85,mean,20,42.6452,0.27719,24.5907
+Ex ante set,85,ar1,1,38.0208,0.246442,20.4222
+Ex ante set,85,ar1,5,39.0259,0.248628,21.4646
+Ex ante set,85,ar1,20,42.6452,0.27719,24.5915
+Ex ante set,85,ar_bic,1,38.4631,0.248867,21.2002
+Ex ante set,85,ar_bic,5,39.8077,0.258159,21.6563
+Ex ante set,85,ar_bic,20,42.6452,0.277191,24.7283
+Ex ante set,85,arma11,1,41.3042,0.269556,22.7552
+Ex ante set,85,arma11,5,41.5197,0.267929,24.3403
+Ex ante set,85,arma11,20,43.597,0.292009,25.693
+Ex ante set,85,local_level,1,40.9964,0.262903,22.5486
+Ex ante set,85,local_level,5,41.2769,0.268414,23.7785
+Ex ante set,85,local_level,20,41.1864,0.2685,23.426
+Ex ante set,85,state_space,1,41.5475,0.269599,23.2217
+Ex ante set,85,state_space,5,41.5155,0.270322,24.3417
+Ex ante set,85,state_space,20,43.942,0.291853,25.5875
+All funds,153,no_change,1,0,0,0
+All funds,153,no_change,5,0,0,0
+All funds,153,no_change,20,0,0,0
+All funds,153,mean,1,40.3325,0.267874,19.4683
+All funds,153,mean,5,40.3368,0.271691,23.1193
+All funds,153,mean,20,43.8864,0.304333,26.132
+All funds,153,ar1,1,39.797,0.272268,20.756
+All funds,153,ar1,5,40.6152,0.271982,23.1305
+All funds,153,ar1,20,43.8864,0.304333,26.132
+All funds,153,ar_bic,1,40.2129,0.271102,21.4682
+All funds,153,ar_bic,5,40.9993,0.272695,23.1305
+All funds,153,ar_bic,20,43.9229,0.305204,26.1362
+All funds,153,arma11,1,41.6633,0.282029,23.0396
+All funds,153,arma11,5,41.8424,0.283541,24.2089
+All funds,153,arma11,20,44.8336,0.308899,26.2872
+All funds,153,local_level,1,41.8154,0.286875,23.3849
+All funds,153,local_level,5,42.3176,0.286861,24.2106
+All funds,153,local_level,20,42.9707,0.290691,25.0223
+All funds,153,state_space,1,42.0443,0.285113,23.2217
+All funds,153,state_space,5,41.847,0.283515,24.3858
+All funds,153,state_space,20,44.8265,0.308843,26.5251

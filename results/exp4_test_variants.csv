@@ -1,0 +1,6 @@
+variant,rejections,shared_with_full_set,funds,apparent,latent,ratio,signal_pct,transient_pct,shared_full_and_estimation
+"resampled residuals, full sample",123,116,116,0.836565,0.0679687,11.359,18.8281,98.3821,82
+"wild bootstrap, full sample",106,106,106,0.836071,0.0664063,11.5639,19.0625,98.4617,82
+"resampled residuals, without 26 June",122,115,115,0.835688,0.05625,12.9926,19.8438,98.395,82
+"resampled residuals, estimation block",95,82,85,0.815725,0.05625,13.0776,21.25,98.5461,82
+"resampled residuals, estimation block without 26 June",95,82,85,0.815725,0.05625,13.0776,21.25,98.5461,82

@@ -1,0 +1,6 @@
+group,funds,median_sd_bp,kappa_median,kappa_q25,kappa_q75,kappa_min,kappa_max,compatible_full,compatible_estimation,kpss_rejects_full,rejections_full,set_full,rejections_estimation,set_estimation
+US equity,70,3.05559,0.868873,0.750351,0.927343,0.232637,1.09591,26,24,44,55,55,53,53
+International equity,21,59.0456,1.07207,0.96803,1.0986,0.757279,1.18571,13,15,8,13,7,12,3
+Fixed income,50,7.4497,0.80511,0.439263,0.90364,0.0487859,1.00221,28,29,22,45,45,25,24
+Alternative and multi-asset,12,7.99658,0.97211,0.882396,1.01386,0.681611,1.16304,4,6,8,10,9,5,5
+All funds,153,4.74426,0.875483,0.716403,0.947973,0.0487859,1.18571,71,74,82,123,116,95,85

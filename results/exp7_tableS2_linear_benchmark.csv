@@ -1,0 +1,5 @@
+universe,funds,rank_correlation,rank_correlation_low,rank_correlation_high,slope,slope_low,slope_high,difference_all,difference_all_low,difference_all_high,difference_us_equity,difference_us_equity_low,difference_us_equity_high,difference_fixed_income,difference_fixed_income_low,difference_fixed_income_high
+All funds,153,0.400316,0.0740938,0.723763,0.58011,0.22785,0.979428,-0.0183414,-0.0810428,0.0208649,0.00843052,-0.0614892,0.0474206,-0.143867,-0.368356,-0.0047276
+Compatible with stationarity,74,0.349426,-0.0226198,0.76173,0.529518,0.0555034,1.14581,-0.0769085,-0.141854,0.0160583,0.00410679,-0.0651451,0.0354456,-0.18792,-0.430745,-0.000249202
+"All funds, without 26 June",153,0.403452,0.0941192,0.726765,0.59143,0.243883,1.00864,-0.038799,-0.0915667,0.0114997,-0.0198217,-0.0698384,0.0240845,-0.144709,-0.358913,-0.00498582
+"Compatible with stationarity, without 26 June",74,0.342851,-0.0194743,0.740809,0.547706,0.0954123,1.16914,-0.0804283,-0.147451,0.0109209,-0.0210579,-0.0781858,0.0204321,-0.174016,-0.427415,-0.000952801

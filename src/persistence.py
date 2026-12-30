@@ -11,6 +11,8 @@ import pandas as pd
 from src import config, inference
 from src import statespace as ss
 
+DISPLACEMENT_MODES = ("estimation mean", "evaluation mean", "evaluation mean, same dates")
+
 
 def predicted_autocorrelations(block: pd.DataFrame, horizon: int) -> tuple:
     """(a phi^h, rho_1^h) per fund, Proposition 5(b)."""
@@ -72,25 +74,37 @@ def median_half_lives(block: pd.DataFrame) -> dict:
             "persistent_days": float(np.median(persistent))}
 
 
-def displacement_sums(x: np.ndarray, row: pd.Series, evaluation_mean: bool) -> np.ndarray:
+def displacement_sums(x: np.ndarray, row: pd.Series, mode: str) -> np.ndarray:
     """(4, horizons) sums over the large displacements of one fund: realized,
     state space and first order numerators and the denominator.
 
-    A large displacement is an evaluation date whose absolute deviation from the
-    estimation block mean, in estimation block standard deviations, exceeds the
-    estimation block quantile. With ``evaluation_mean`` the deviations (not the
-    dates) are measured from the evaluation block mean. Horizons reaching past the
-    sample are dropped.
+    Deviations are in estimation block standard deviations. ``mode`` is one of
+    ``DISPLACEMENT_MODES``:
+
+    - "estimation mean": a date of the evaluation block is large when the absolute
+      standardized deviation from the estimation block mean exceeds the
+      estimation block quantile;
+    - "evaluation mean": deviations are measured from the evaluation block mean,
+      and large dates are re-selected on scores standardized by the evaluation
+      block mean and standard deviation (same threshold);
+    - "evaluation mean, same dates": the dates of the first mode, deviations from
+      the evaluation block mean.
+
+    Horizons reaching past the sample are dropped.
     """
+    assert mode in DISPLACEMENT_MODES, mode
     split = config.ESTIMATION_DAYS
     mean, sd = np.nanmean(x[:split]), np.nanstd(x[:split], ddof=1)
-    score = np.abs(x - mean) / sd
-    threshold = np.nanquantile(score[:split], config.DISPLACEMENT_QUANTILE)
+    threshold = np.nanquantile(np.abs(x[:split] - mean) / sd, config.DISPLACEMENT_QUANTILE)
+    center = mean if mode == "estimation mean" else np.nanmean(x[split:])
+    if mode == "evaluation mean":
+        score = np.abs(x - center) / np.nanstd(x[split:], ddof=1)
+    else:
+        score = np.abs(x - mean) / sd
     large = np.flatnonzero(score[split:] > threshold) + split
-    center = np.nanmean(x[split:]) if evaluation_mean else mean
-    deviation = x - center
+    deviation = (x - center) / sd
     fit = ss.Fit(row["phi"], row["a"], row["sigma2"], row["loglik"])
-    persistent = ss.kalman_filter(deviation, fit).persistent
+    persistent = ss.kalman_filter(x - center, fit).persistent / sd
     rho = 1.0 - row["kappa"]
     sums = np.zeros((4, len(config.DISPLACEMENT_HORIZONS)))
     for k, h in enumerate(config.DISPLACEMENT_HORIZONS):
@@ -108,17 +122,16 @@ def displacement_table(frame: pd.DataFrame, block: pd.DataFrame, reps: int,
     """Remaining fraction of large displacements, pooled over the funds of ``block``,
     with 95% intervals from resampling funds."""
     rows = []
-    for evaluation_mean in (False, True):
-        sums = np.stack([displacement_sums(frame[t].to_numpy(), block.loc[t],
-                                           evaluation_mean) for t in block.index])
+    for mode in DISPLACEMENT_MODES:
+        sums = np.stack([displacement_sums(frame[t].to_numpy(), block.loc[t], mode)
+                         for t in block.index])
         draws = rng.integers(0, len(block), size=(reps, len(block)))
         total = sums.sum(axis=0)
         resampled = sums[draws].sum(axis=1)  # (reps, 4, horizons)
         point = total[:3] / total[3]
         boot = resampled[:, :3] / resampled[:, 3:4]
         for k, h in enumerate(config.DISPLACEMENT_HORIZONS):
-            row = {"deviation_from": "evaluation mean" if evaluation_mean
-                   else "estimation mean", "horizon": h, "funds": len(block)}
+            row = {"deviation_from": mode, "horizon": h, "funds": len(block)}
             columns = {"realized": boot[:, 0, k], "state_space": boot[:, 1, k],
                        "first_order": boot[:, 2, k],
                        "realized_minus_state_space": boot[:, 0, k] - boot[:, 1, k],

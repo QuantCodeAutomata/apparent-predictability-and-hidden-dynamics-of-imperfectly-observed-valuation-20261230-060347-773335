@@ -1,0 +1,8 @@
+family,dimension,days,half_mean_speed_pct,dispersion_pct,circulation_pct,share_pct,percentile_bound_pct,p_block_h1,p_wald_h1,p_block_h5,p_wald_h5,p_first_order,p_higher_independent,p_higher_joint,moment_admissible_point,moment_share_point_pct,moment_admissible_boot_pct,moment_median_share_pct,inversion_bound_pct,grid_max_pct,inadmissible_cells,by_higher_independent,by_higher_joint
+Select Sector funds,11,483,46.6136,1.02665,0.362868,0.755925,2.53758,0.81,,0.268,,0.976,0.9595,0.9685,False,,0,,,10,0,False,False
+US equity components,5,483,40.6353,5.01481,0.0683877,0.149584,0.931767,0.808,0.994615,0.451,0.860219,0.9925,0.9325,0.981,False,,1.2024,8.55384,,10,0,False,False
+International equity components,5,483,35.1744,8.26814,0.40456,0.92266,2.7252,0.241,0.596735,0.663,0.937932,0.173,0.0125,0.028,False,,0,,1.3,10,0,False,False
+Fixed income components,5,483,30.6409,11.3293,0.440002,1.03749,2.55957,0.131,0.831935,0.502,0.150551,0.0735,0.012,0.0145,False,,13.8277,6.33214,1.6,10,0,False,False
+Alternative and multi-asset components,5,483,47.3188,1.15028,0.294496,0.603927,2.13067,0.451,0.60179,0.27,0.108762,0.243,0.081,0.126,False,,0,,0.85,10,0,False,False
+Currency gaps,17,4323,49.2064,0.137858,0.00826472,0.0167463,0.13843,0.529,,0.39,,1,1,1,False,,0,,,10,0,False,False
+"Currency gaps, limited",17,4323,47.0636,1.30731,0.0786871,0.16241,0.428913,0.514,,0.245,,0.931,0.835,0.836,False,,0,,0,10,0,False,False

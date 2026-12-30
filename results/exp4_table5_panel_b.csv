@@ -1,0 +1,8 @@
+set,funds,apparent,latent,ratio,signal_pct,transient_pct,latent_speed_q25,latent_speed_q75,median_half_life_days,set_funds_phi_at_least_099,set_funds_a_at_lower_edge,rejections_outside_0_1
+Full sample set,116,0.836565,0.0679687,11.359,18.8281,98.3821,0.0359375,0.111328,9.84874,8,0,7
+US equity,55,0.842209,0.071875,11.9467,15.4688,98.641,,,,,,
+International equity,7,0.940481,0.0515625,18.3849,12.8125,99.4402,,,,,,
+Fixed income,45,0.788535,0.0859375,7.63678,26.4062,95.8045,,,,,,
+Alternative and multi-asset,9,0.902263,0.0359375,27.6756,12.6562,99.7651,,,,,,
+Compatible with stationarity,44,0.838167,0.101562,6.84694,18.9844,96.7072,,,,,,
+Set without 26 June,115,0.835688,0.05625,12.9926,19.8438,98.395,,,,,,

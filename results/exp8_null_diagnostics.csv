@@ -1,0 +1,8 @@
+family,spectral_radius,min_whitened_speed,max_whitened_speed,innovation_min_eigenvalue,residual_vs_implied_innovation,covariance_distance,covariance_distance_rescaled
+Select Sector funds,0.275394,0.724606,1.18039,0.792119,0.00604409,0.00651093,0.0143367
+US equity components,0.67723,0.32277,1.17139,1.13955,0.00979441,0.0177858,0.0139089
+International equity components,0.788158,0.211842,1.16258,0.141973,0.0208886,0.0265326,0.0119236
+Fixed income components,0.874677,0.125323,1.02942,0.800855,0.0754119,0.0551594,0.0310604
+Alternative and multi-asset components,0.274427,0.725573,1.1553,0.878877,0.0150572,0.0219788,0.00903114
+Currency gaps,0.181838,0.818162,1.04565,19.0084,0.000502246,0.0323215,0.0254646
+"Currency gaps, limited",0.614733,0.385267,1.10784,1.6187,0.00255073,0.00438785,0.00562783

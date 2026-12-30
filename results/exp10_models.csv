@@ -1,0 +1,4 @@
+set,funds,lr_rejections,zero_drift,negative_phi,bic_M0,bic_M1,bic_M2,speed_M0,speed_M1,speed_M2,half_life_M0,half_life_M1,transient_M0_pct,transient_M1_pct,transient_M2_pct
+All funds,153,35,51,45,114,5,34,0.0757848,0.0984966,0.135937,10.664,7.33086,98.0788,98.3949,94.907
+Full sample set,116,27,36,23,83,4,29,0.0581757,0.0925055,0.114063,11.5687,7.23963,98.5755,97.8916,97.1759
+Ex ante set,85,18,25,15,61,3,21,0.0592419,0.0864556,0.109375,11.3502,7.66558,98.4223,97.3342,97.1382

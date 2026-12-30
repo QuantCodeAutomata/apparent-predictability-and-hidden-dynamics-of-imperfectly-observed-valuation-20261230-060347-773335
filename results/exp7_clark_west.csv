@@ -1,0 +1,11 @@
+benchmark,group,funds,median_gain_pct,positive_pct,p_below_0.05_pct,by_rejections
+linear,All,85,3.56641,88.2353,85.8824,55
+linear,Alternative and multi-asset,5,3.11644,80,80,3
+linear,Fixed income,24,9.72291,100,100,22
+linear,International equity,3,1.67267,100,100,2
+linear,US equity,53,1.81191,83.0189,79.2453,28
+ar2,All,85,1.72823,87.0588,78.8235,48
+ar2,Alternative and multi-asset,5,1.70589,80,80,3
+ar2,Fixed income,24,3.62119,91.6667,87.5,16
+ar2,International equity,3,3.27976,100,100,3
+ar2,US equity,53,1.43743,84.9057,73.5849,26

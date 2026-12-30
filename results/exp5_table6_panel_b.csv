@@ -1,0 +1,5 @@
+group,funds,transient_same_day,transient_r2_pct,transient_previous_day,persistent_same_day,persistent_r2_pct
+US equity,55,-0.0021927,1.7417,0.000375657,-0.000476788,0.534894
+International equity,7,0.264022,43.0457,-0.0279642,0.0139985,1.8732
+Fixed income,45,0.0191526,10.9568,0.000431998,0.00175646,0.412904
+Alternative and multi-asset,9,0.00306855,2.54503,0.000381093,-3.76969e-05,0.326091

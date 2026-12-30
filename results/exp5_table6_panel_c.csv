@@ -1,0 +1,13 @@
+component,term,coefficient,t,funds,r2
+transient,const,1.84894,2.87882,114,0.544032
+transient,International equity,2.45229,9.83063,114,0.544032
+transient,Fixed income,0.463013,2.18428,114,0.544032
+transient,Alternative and multi-asset,1.18746,3.34553,114,0.544032
+transient,log_net_assets,-0.0814106,-2.47371,114,0.544032
+transient,log_holdings,0.166281,2.99697,114,0.544032
+persistent,const,3.77177,4.14678,114,0.508474
+persistent,International equity,1.79036,5.96039,114,0.508474
+persistent,Fixed income,0.69128,2.83515,114,0.508474
+persistent,Alternative and multi-asset,0.868309,2.69566,114,0.508474
+persistent,log_net_assets,-0.225359,-5.51318,114,0.508474
+persistent,log_holdings,0.217029,2.96475,114,0.508474

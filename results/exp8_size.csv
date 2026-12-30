@@ -1,0 +1,15 @@
+family,innovations,samples,size_h1_pct,size_h5_pct
+Select Sector funds,independent,300,0.666667,1
+Select Sector funds,joint,300,1.33333,0.666667
+US equity components,independent,300,2.33333,2.66667
+US equity components,joint,300,20.3333,5.33333
+International equity components,independent,300,6.33333,2.66667
+International equity components,joint,300,4.66667,3.66667
+Fixed income components,independent,300,2.66667,1.66667
+Fixed income components,joint,300,3.66667,4
+Alternative and multi-asset components,independent,300,4,4
+Alternative and multi-asset components,joint,300,5,3.66667
+Currency gaps,independent,300,0,0
+Currency gaps,joint,300,0,23.6667
+"Currency gaps, limited",independent,300,1.33333,1
+"Currency gaps, limited",joint,300,0.333333,0.333333

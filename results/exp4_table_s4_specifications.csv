@@ -1,0 +1,9 @@
+specification,observations,admissible_pct,transient_pct,latent_speed,apparent_speed,white_share_pct,one_component_transient_pct_same_funds,share_above_half_pct
+One persistent component,483,100,98.3821,0.0679687,0.836565,,,
+Two persistent components,483,63.7931,85.1082,0.0739085,,83.8988,98.326,95.9459
+First half,241,91.3793,97.8347,0.0695313,0.847815,,,
+Second half,241,95.6897,94.6479,0.121875,0.828236,,,
+First quarter,120,75.8621,91.0447,0.0953125,0.894506,,,
+Second quarter,120,90.5172,81.5063,0.173437,0.82367,,,
+Third quarter,120,88.7931,81.7181,0.225,0.833903,,,
+Fourth quarter,120,86.2069,79.8153,0.153906,0.828485,,,
