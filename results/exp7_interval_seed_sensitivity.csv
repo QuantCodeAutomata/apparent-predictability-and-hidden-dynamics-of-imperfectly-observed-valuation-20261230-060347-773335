@@ -1,0 +1,4 @@
+set,rival,horizon,seeds,low_pct_min,low_pct_max,high_pct_min,high_pct_max,seeds_excluding_zero
+Ex ante set,local_level,1,20,0.195141,0.260009,1.26859,1.33876,20
+Ex ante set,local_level,5,20,0.147273,0.281153,2.06749,2.17735,20
+Ex ante set,local_level,20,20,-0.168062,0.107661,3.50928,3.69925,8

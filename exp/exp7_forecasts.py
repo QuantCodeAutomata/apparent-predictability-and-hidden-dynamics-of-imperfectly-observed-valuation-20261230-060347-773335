@@ -49,6 +49,24 @@ def differences(errors: list, members: np.ndarray, rivals: tuple, reference: str
     return rows
 
 
+def seed_sensitivity(errors: list, members: np.ndarray, rival: str) -> pd.DataFrame:
+    """Range of the loss interval endpoints of ``rival`` across bootstrap seeds."""
+    rows = []
+    for k, h in enumerate(config.FORECAST_HORIZONS):
+        draws = pd.DataFrame([forecasting.loss_differences(
+            _stack(errors, members, rival, k), _stack(errors, members, "state_space", k),
+            _stack(errors, members, "no_change", k), config.FORECAST_BOOT,
+            rng_for(_KEY, 3, seed, k)) for seed in range(config.FORECAST_SEED_CHECKS)])
+        rows.append({"set": "Ex ante set", "rival": rival, "horizon": h,
+                     "seeds": len(draws),
+                     "low_pct_min": draws["low_pct"].min(),
+                     "low_pct_max": draws["low_pct"].max(),
+                     "high_pct_min": draws["high_pct"].min(),
+                     "high_pct_max": draws["high_pct"].max(),
+                     "seeds_excluding_zero": int((draws["low_pct"] > 0).sum())})
+    return pd.DataFrame(rows)
+
+
 def clark_west_table(errors: list, members: np.ndarray, groups: np.ndarray) -> pd.DataFrame:
     """One step Clark-West tests of the state space forecast against the linear and
     second order forecasts, with Benjamini-Yekutieli control within the set."""
@@ -140,6 +158,8 @@ def main() -> None:
         losses = pd.concat([losses, pd.DataFrame(differences(
             errors, members, ("linear",), "state_space", f"Ex ante, {group}"))])
     reporting.save_table(losses, "exp7_table7_loss_differences")
+    reporting.save_table(seed_sensitivity(errors, ex_ante, "local_level"),
+                         "exp7_interval_seed_sensitivity")
     reporting.save_table(clark_west_table(errors, ex_ante, groups), "exp7_clark_west")
     table_s2, bench = linear_table(frame, block)
     reporting.save_table(table_s2, "exp7_tableS2_linear_benchmark")

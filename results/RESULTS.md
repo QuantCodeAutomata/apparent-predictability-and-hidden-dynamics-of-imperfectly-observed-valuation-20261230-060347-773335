@@ -562,8 +562,20 @@ Remaining material differences and their status:
   depends strongly on it (`exp10_bic_sensitivity.csv`): the paper's counts lie between the
   results for two and three added parameters. The table above uses two (second mean and break
   date).
-- **Interval of realized minus state space persistence at h=5** is narrower than the paper's;
-  both include zero. The cause was not identified.
+- **Loss of the local level model** (Table 7): at twenty days the lower endpoint of the loss
+  interval changes sign across bootstrap seeds (`exp7_interval_seed_sensitivity.csv`), so
+  whether that loss is significant is not settled by 999 replications. At one day the interval
+  excludes zero for every seed, as in the paper, but its lower endpoint stays above the paper's;
+  the cause was not identified.
+- **Funds with an estimated coefficient of at least 0.99** (Table 5 discussion): more funds than
+  in the paper. A finer search over (phi, a) returns the same estimates, so the search does not
+  explain it; the cause was not identified.
+- **Linear benchmark for fixed income** (Table S2): the upper endpoint of the interval of the
+  median difference is just below zero and the paper's just above it; the cause was not
+  identified.
+- **Small values**: the coverage for D5 at 483 observations is a few percent against zero, and
+  the moment estimator is admissible in a small share of replications for the US equity
+  components against zero. The causes were not identified.
 
 ## Not reproduced
 

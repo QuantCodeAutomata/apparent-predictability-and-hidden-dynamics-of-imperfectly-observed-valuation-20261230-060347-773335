@@ -119,6 +119,7 @@ HORIZON_BOOT = 999  # synchronized block bootstrap replications; Figure 4
 FORECAST_HORIZONS = (1, 5, 20)  # trading days; Section 4.4
 AR_MAX_ORDER = 5  # maximum order of the BIC autoregression; Section 4.4
 FORECAST_BOOT = 999  # synchronized block bootstrap replications; not specified in the paper
+FORECAST_SEED_CHECKS = 20  # bootstrap seeds of the interval sensitivity check; not specified in the paper
 NEWEY_WEST_RULE = 4.0  # lag = floor(c (n / 100)^(2/9)); not specified in the paper
 PREDICTED_LINEAR_BOOT = 1999  # synchronized bootstrap of the linear benchmark; Table S2
 
