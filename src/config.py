@@ -60,9 +60,10 @@ WILD_REPS_LONG_ALT = 40  # wild bootstrap samples per alternative at T = 5293; T
 ALTERNATIVES = ("white_0.19", "white_0.05", "rw_white", "rw_ar", "two_ar")  # Section 4.3
 ALT_PHI = 0.93  # persistent coefficient of the alternatives; Section 4.3
 ALT_SHARES = (0.05, 0.19)  # signal shares of the alternatives; Section 4.3
-RW_INNOVATION_VAR = 0.01  # variance of the random walk mean innovation; not specified
+RW_INNOVATION_VAR = 0.001  # variance of the random walk mean innovation; not specified in the paper
+RW_AR_PHI = 0.5  # AR coefficient added to the random walk mean; not specified in the paper
 TWO_PHIS = (0.97, 0.30)  # coefficients of the two component design; Section 4.3
-TWO_VARIANCES = (0.5, 0.5)  # component variances of the two component design; not specified
+TWO_VARIANCES = (0.3, 0.7)  # component variances of the two component design; not specified in the paper
 PANEL_SERIES = 153  # series per panel; Section 4.3
 PANEL_LENGTH = 483  # observations per series; Section 4.3
 PANEL_ALTERNATIVES = 115  # series with a transient component; Section 4.3

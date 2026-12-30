@@ -94,7 +94,7 @@ def simulate_alternative(design: str, n: int, rng: np.random.Generator) -> np.nd
         mean = np.cumsum(np.sqrt(config.RW_INNOVATION_VAR) * rng.standard_normal(n))
         if design == "rw_white":
             return mean + rng.standard_normal(n)
-        return mean + ar1_process(rng.standard_normal(total), config.D1_PHI,
+        return mean + ar1_process(rng.standard_normal(total), config.RW_AR_PHI,
                                   1.0)[config.BURN_IN:]
     if design == "two_ar":
         y = sum(ar1_process(rng.standard_normal(total), phi, variance)

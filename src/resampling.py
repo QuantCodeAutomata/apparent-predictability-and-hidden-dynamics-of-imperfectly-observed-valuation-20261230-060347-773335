@@ -51,7 +51,7 @@ def clark_west(target: np.ndarray, small: np.ndarray, large: np.ndarray,
 def autocorrelation(y: np.ndarray, lag: int) -> float:
     """Sample autocorrelation at ``lag`` about the sample mean."""
     z = np.asarray(y, dtype=float) - np.mean(y)
-    return float(np.dot(z[lag:], z[:-lag]) / np.dot(z, z))
+    return float(np.dot(z[lag:], z[: z.size - lag]) / np.dot(z, z))
 
 
 def autocorrelations(y: np.ndarray, lags: tuple[int, ...]) -> np.ndarray:
